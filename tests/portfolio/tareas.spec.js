@@ -12,16 +12,36 @@ test.beforeEach(async ({ page }) => {
 
 test('PF-01: Añadir dos tareas @smoke', async ({ page }) => {
 
-  await crearTarea(page, 'SQL');
-  await crearTarea(page, 'Postman');
+  await test.step('Crear las tareas SQL y Postman', async () => {
 
-  const titulos = page.locator('.todo-list li label');
+    await crearTarea(page, 'SQL');
+    await crearTarea(page, 'Postman');
 
-  await expect(titulos).toHaveCount(2);
+  });
 
-  await expect(titulos).toHaveText(['SQL', 'Postman']);
+  await test.step('Comprobar cantidad y orden de las tareas', async () => {
+
+    const titulos = page.locator('.todo-list li label');
+
+    await expect(titulos).toHaveCount(2);
+
+    await expect(titulos).toHaveText(['SQL', 'Postman']);
+
+  });
+
+  await test.step('Guardar evidencia visual', async () => {
+
+    const captura = await page.screenshot();
+
+    await test.info().attach('tareas-creadas', {
+      body: captura,
+      contentType: 'image/png'
+    });
+
+  });
 
 });
+
 
 test('PF-02: Rechazar una tarea con espacios', async ({ page }) => {
 
